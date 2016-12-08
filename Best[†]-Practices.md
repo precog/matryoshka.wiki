@@ -44,10 +44,11 @@ in “foo/FooR.scala”
 package myproject.foo
 
 import matryoshka._
+import matryoksha.implicits._
 
-class FooR[T[_[_]]: Corecursive] {
-  def barR(a: T[Foo]) = bar(a).embed
-  def bazR(i: Int)    = baz[T[Foo]](i).embed
+class FooR[T](implicit T: Corecursive.Aux[T, Foo]] {
+  def barR(a: T) = bar(a).embed
+  def bazR(i: Int)    = baz[T](i).embed
 
   // ... other operations that depend on `T` (possibly wrappers around the operations defined in “package.scala”)
 }
@@ -68,5 +69,5 @@ import fooR._ // optional, might be better to just use a short identifier?
 
 ## avoid referencing specific fixed-point types
 
-While you can define your operations using `Fix[Foo]`, it’s preferable to (at some scope) declare a type class constraint, like `T[_[_]]: Recursive`, then to use `T[Foo]`, so that the specific type can be chosen at the “outermost” level. The `FooR` class can be instantiated with a particular `T` to avoid having to resolve `T` repeatedly, which can greatly help with compilation time.
+While you can define your operations using `Fix[Foo]`, it’s preferable to (at some scope) declare a type class constraint, like `[T](implicit T: Recursive.Aux[T, Foo])` and use `T`, so that the specific type can be chosen at the “outermost” level. The `FooR` class can be instantiated with a particular `T` to avoid having to resolve `T` repeatedly, which can greatly help with compilation time.
 
